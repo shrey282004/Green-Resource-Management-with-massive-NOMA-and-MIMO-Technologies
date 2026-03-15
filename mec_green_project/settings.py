@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-1xmc5yau^t8!^_c^%8tk!3t4os27u^+4i6umz+4oni&hj^hd33
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['https://green-resource-management-with-massive.onrender.com']
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
