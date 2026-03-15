@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Green MEC Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#07111a;
+color:white;
+}
+
+.container{
+display:grid;
+grid-template-columns:230px 1fr;
+height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+background:#0b1c2b;
+padding:25px;
+}
+
+.sidebar h2{
+color:#00ffaa;
+}
+
+.menu div{
+margin-top:15px;
+padding:12px;
+background:#0e2a40;
+border-radius:6px;
+cursor:pointer;
+}
+
+.menu div:hover{
+background:#00ffaa22;
+}
+
+/* MAIN */
+
+.main{
+padding:25px;
+overflow:auto;
+}
+
+.card{
+background:#0e2a40;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.metric{
+background:#081923;
+padding:15px;
+border-radius:8px;
+text-align:center;
+}
+
+.metric span{
+font-size:22px;
+color:#00ffaa;
+}
+
+/* FORM */
+
+input{
+width:100%;
+padding:8px;
+margin-bottom:10px;
+background:#08131f;
+border:1px solid #00ffaa44;
+color:white;
+border-radius:5px;
+}
+
+button{
+background:#00ffaa;
+border:none;
+padding:10px;
+width:100%;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* PAGE SWITCH */
+
+.page{
+display:none;
+}
+
+.page.active{
+display:block;
+}
+
+/* CHART GRID */
+
+.chart-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+/* NETWORK TOPOLOGY */
+
+.topology{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.node{
+background:#0b1f2d;
+padding:20px;
+border-radius:10px;
+text-align:center;
+width:160px;
+border:2px solid #00ffaa33;
+}
+
+.line{
+flex:1;
+height:4px;
+background:#00ffaa33;
+margin:0 10px;
+position:relative;
+overflow:hidden;
+}
+
+.line::after{
+content:"";
+position:absolute;
+height:4px;
+width:40px;
+background:#00ffaa;
+animation:dataflow 2s infinite;
+}
+
+@keyframes dataflow{
+0%{left:-40px;}
+100%{left:100%;}
+}
+
+/* USER MAP */
+
+.user-map{
+position:relative;
+height:160px;
+margin-top:20px;
+background:#081923;
+border-radius:8px;
+}
+
+.device{
+position:absolute;
+width:10px;
+height:10px;
+background:#00ffaa;
+border-radius:50%;
+animation:moveDevice 8s linear infinite;
+}
+
+@keyframes moveDevice{
+0%{transform:translate(0,0)}
+50%{transform:translate(40px,-20px)}
+100%{transform:translate(0,0)}
+}
+
+/* HEATMAP */
+
+.heatmap{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.cell{
+padding:25px;
+text-align:center;
+border-radius:8px;
+font-weight:bold;
+}
+
+.low{background:#00ffaa55;}
+.medium{background:#ffaa0055;}
+.high{background:#ff444455;}
+
+/* LATENCY GRID */
+
+.latency-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+}
+
+.zone{
+height:40px;
+border-radius:5px;
+}
+
+.zone.low{background:#00ffaa;}
+.zone.medium{background:#ffaa00;}
+.zone.high{background:#ff4444;}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #00ffaa33;
+text-align:center;
+}
+
+th{
+color:#00ffaa;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<h2>GreenMEC</h2>
+
+<div class="menu">
+
+<div onclick="showPage('submit')">Submit Task</div>
+<div onclick="showPage('monitor')">Live Monitor</div>
+<div onclick="showPage('history')">Task History</div>
+
+</div>
+
+</div>
+
+
+<!-- MAIN -->
+
+<div class="main">
+
+<!-- SUBMIT PAGE -->
+
+<div class="page active" id="submit">
+
+<div class="card">
+
+<h2>MEC Task Submission</h2>
+
+<form method="POST" action="/run-task/">
+
+{% csrf_token %}
+
+<label>CPU Cycles</label>
+<input name="cpu" value="0">
+
+<label>Input Data (MB)</label>
+<input name="data" value="0">
+
+<label>Latency Budget</label>
+<input name="latency" value="5">
+
+<label>CQI</label>
+<input name="cqi" value="10">
+
+<label>Battery</label>
+<input name="battery" value="0">
+
+<button>Run Optimization</button>
+
+</form>
+
+</div>
+
+
+<div class="card">
+
+<h2>Network Status</h2>
+
+<div class="grid">
+
+<div class="metric">
+Active Users<br>
+<span>{{ active_users }}</span>
+</div>
+
+<div class="metric">
+Tasks Offloaded<br>
+<span>{{ tasks_offloaded }}</span>
+</div>
+
+<div class="metric">
+Execution Decision<br>
+<span>{{ decision }}</span>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Optimization Results</h2>
+
+<div class="grid">
+
+<div class="metric">
+Energy Saved<br>
+<span>{{ energy }}</span>
+</div>
+
+<div class="metric">
+Latency<br>
+<span>{{ latency }}</span>
+</div>
+
+<div class="metric">
+Throughput<br>
+<span>{{ throughput }}</span>
+</div>
+
+<div class="metric">
+Tx Power<br>
+<span>{{ power }}</span>
+</div>
+
+<div class="metric">
+Energy Efficiency<br>
+<span>{{ energy_efficiency }}</span>
+</div>
+
+<div class="metric">
+Beamforming Gain<br>
+<span>{{ beamforming_gain }}</span>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Optimization Reasoning</h2>
+
+<p>{{ reason }}</p>
+
+</div>
+
+
+<div class="card">
+
+<h2>6G Edge Network Topology</h2>
+
+<div class="topology">
+
+<div class="node">📱 User Device</div>
+
+<div class="line"></div>
+
+<div class="node">📡 Base Station<br>NOMA + Massive MIMO</div>
+
+<div class="line"></div>
+
+<div class="node">🖥 Edge Server</div>
+
+<div class="line"></div>
+
+<div class="node">☁ Cloud</div>
+
+</div>
+
+<div class="user-map">
+
+<div class="device" style="top:20%;left:10%"></div>
+<div class="device" style="top:60%;left:25%"></div>
+<div class="device" style="top:40%;left:70%"></div>
+<div class="device" style="top:75%;left:55%"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- LIVE MONITOR -->
+
+<div class="page" id="monitor">
+
+<h2>Network Monitoring</h2>
+
+<div class="chart-grid">
+
+<div class="card">
+<h3>Energy Efficiency Trend</h3>
+<canvas id="energyChart"></canvas>
+</div>
+
+<div class="card">
+<h3>Latency Trend</h3>
+<canvas id="latencyChart"></canvas>
+</div>
+
+<div class="card">
+
+<h3>Edge Server Load Heatmap</h3>
+
+<div class="heatmap">
+
+<div class="cell low">ES-01</div>
+<div class="cell medium">ES-02</div>
+<div class="cell high">BS-03</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Latency Heatmap</h3>
+
+<div class="latency-grid">
+
+<div class="zone low"></div>
+<div class="zone medium"></div>
+<div class="zone high"></div>
+
+<div class="zone medium"></div>
+<div class="zone low"></div>
+<div class="zone high"></div>
+
+<div class="zone low"></div>
+<div class="zone medium"></div>
+<div class="zone low"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- TASK HISTORY -->
+
+<div class="page" id="history">
+
+<div class="card">
+
+<h2>Task History</h2>
+
+<table>
+
+<tr>
+<th>CPU</th>
+<th>Data</th>
+<th>Latency</th>
+<th>Energy Saved</th>
+<th>Throughput</th>
+<th>Time</th>
+</tr>
+
+{% for task in tasks %}
+
+<tr>
+<td>{{ task.cpu }}</td>
+<td>{{ task.data }}</td>
+<td>{{ task.latency }}</td>
+<td>{{ task.energy_saved }}</td>
+<td>{{ task.throughput }}</td>
+<td>{{ task.created }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function showPage(page){
+
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+
+document.getElementById(page).classList.add("active")
+
+}
+
+let energyValue = {{ energy|default:40 }};
+let latencyValue = {{ latency|default:20 }};
+
+let energyData=[]
+let latencyData=[]
+
+for(let i=0;i<20;i++){
+energyData.push(energyValue + Math.random()*2)
+latencyData.push(latencyValue + Math.random()*2)
+}
+
+let energyChart = new Chart(
+document.getElementById("energyChart"),
+{
+type:'line',
+data:{
+labels:Array.from({length:20},(_,i)=>i),
+datasets:[{data:energyData,borderColor:"#00ffaa"}]
+}
+})
+
+let latencyChart = new Chart(
+document.getElementById("latencyChart"),
+{
+type:'line',
+data:{
+labels:Array.from({length:20},(_,i)=>i),
+datasets:[{data:latencyData,borderColor:"#00d4ff"}]
+}
+})
+
+setInterval(()=>{
+
+energyData.shift()
+energyData.push(energyValue + (Math.random()*4-2))
+
+latencyData.shift()
+latencyData.push(latencyValue + (Math.random()*4-2))
+
+energyChart.update()
+latencyChart.update()
+
+},2000)
+
+</script>
+
+</body>
+</html>

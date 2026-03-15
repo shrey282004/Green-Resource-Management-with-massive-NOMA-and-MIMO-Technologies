@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Simulation</title>
+</head>
+
+<body>
+
+<h2>MEC Simulation</h2>
+
+<form method="post">
+
+{% csrf_token %}
+
+<label>Users</label>
+<input type="number" name="users">
+
+<br><br>
+
+<label>Antennas</label>
+<input type="number" name="antennas">
+
+<br><br>
+
+<button type="submit">Run Simulation</button>
+
+</form>
+
+</body>
+
+</html>

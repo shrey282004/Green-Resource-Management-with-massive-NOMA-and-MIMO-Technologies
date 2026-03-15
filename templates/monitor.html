@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Live Monitor</h3>
+
+<div class="row">
+
+<div class="col-md-4">
+
+<div class="card p-3">
+
+Energy Efficiency
+
+<h2>{{energy}}</h2>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card p-3">
+
+Latency
+
+<h2>{{latency}}</h2>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="card p-3">
+
+Active Users
+
+<h2>{{users}}</h2>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

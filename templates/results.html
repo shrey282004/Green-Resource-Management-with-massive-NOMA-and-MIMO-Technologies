@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Simulation Results</h3>
+
+<div class="card p-4">
+
+Energy Saved: {{energy}} %
+
+<br><br>
+
+Latency: {{latency}} ms
+
+<br><br>
+
+Throughput: {{throughput}} Mbps
+
+</div>
+
+<br>
+
+<canvas id="chart"></canvas>
+
+<script>
+
+var ctx=document.getElementById('chart');
+
+new Chart(ctx,{
+
+type:'bar',
+
+data:{
+
+labels:["Energy","Latency","Throughput"],
+
+datasets:[{
+
+data:[{{energy}},{{latency}},{{throughput}}]
+
+}]
+
+}
+
+});
+
+</script>
+
+{% endblock %}
